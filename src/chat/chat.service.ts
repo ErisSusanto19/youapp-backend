@@ -5,12 +5,14 @@ import { Message } from './schemas/message.schema';
 import { Conversation } from './schemas/conversation.schema';
 import { User } from 'src/users/schemas/user.schema';
 import { SendMessageDto } from './dto/send-message.dto';
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 
 @Injectable()
 export class ChatService {
     constructor(
         @InjectModel(Conversation.name) private conversationModel: Model<Conversation>,
         @InjectModel(Message.name) private messageModel: Model<Message>,
+        private readonly amqpConnection: AmqpConnection,
     ) {}
 
     async sendMessage(sender: User, sendMessageDto: SendMessageDto): Promise<Message> {
@@ -39,7 +41,14 @@ export class ChatService {
         };
         await conversation.save();
         
-        // Nanti di sini akan emit event ke RabbitMQ
+        this.amqpConnection.publish(
+            'chat_exchange',
+            'message.sent',
+            {
+                message: newMessage,
+                recipientId: recipientId,
+            },
+        );
 
         return newMessage;
     }

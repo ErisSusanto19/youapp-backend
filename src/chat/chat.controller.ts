@@ -10,7 +10,6 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 export class ChatController {
     constructor(private readonly chatService: ChatService) {}
 
-    
     @Post('sendMessage')
     sendMessage(@GetUser() user: User, @Body() sendMessageDto: SendMessageDto) {    
         return this.chatService.sendMessage(user, sendMessageDto);

@@ -6,6 +6,8 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Conversation, ConversationSchema } from './schemas/conversation.schema';
 import { Message, MessageSchema } from './schemas/message.schema';
 import { AuthModule } from 'src/auth/auth.module';
+import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
@@ -14,6 +16,22 @@ import { AuthModule } from 'src/auth/auth.module';
       { name: Conversation.name, schema: ConversationSchema },
       { name: Message.name, schema: MessageSchema },
     ]),
+    RabbitMQModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        exchanges: [
+          {
+            name: 'chat_exchange',
+            type: 'topic',
+          },
+        ],
+        uri: `amqp://${configService.get('RABBITMQ_USER')}:${configService.get(
+          'RABBITMQ_PASS',
+        )}@${configService.get('RABBITMQ_HOST')}:5672`,
+        connectionInitOptions: { wait: false },
+      }),
+      inject: [ConfigService],
+    }),
   ],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway]
