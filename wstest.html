@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Socket.IO Test Client</title>
+</head>
+<body>
+    <h1>Socket.IO Test Client</h1>
+    <p>Open Developer Console (F12) to see the log.</p>
+    
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    
+    <script>
+        // REPLACE WITH ID OF PARTNER USER IN SAME CONVERSATION
+        const userId = "68e4a5faf87b34ed784e3b94"; // <-- REPLACE THIS
+
+        const socket = io("http://localhost:3000", {
+            query: {
+                userId: userId
+            }
+        });
+
+        socket.on("connect", () => {
+            console.log("[connect] Connection established. Socket ID:", socket.id);
+        });
+
+        socket.on("newMessage", (data) => {
+            console.log(`[newMessage] Data received from server:`, data);
+            const messageArea = document.getElementById("messages");
+            const p = document.createElement("p");
+            p.textContent = `Received: ${JSON.stringify(data)}`;
+            messageArea.appendChild(p);
+        });
+
+        socket.on("disconnect", (reason) => {
+            console.log(`[disconnect] Connection closed. Reason: ${reason}`);
+        });
+        
+        socket.on("connect_error", (err) => {
+          console.error(`[connect_error] Connection failed: ${err.message}`);
+        });
+    </script>
+
+    <h2>Messages Received:</h2>
+    <div id="messages"></div>
+</body>
+</html>
