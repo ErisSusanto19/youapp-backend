@@ -10,17 +10,20 @@ export class Profile extends Document {
     @Prop({ required: true })
     displayName: string;
     
-    @Prop()
+    @Prop({ default: null })
     avatarUrl: string;
 
     @Prop({ required: true })
     dateOfBirth: Date;
 
-    @Prop({ required: true })
-    gender: string; // "male", "female", "other"
+    @Prop({ required: true, enum: ['male', 'female', 'other'] })
+    gender: string;
 
     @Prop()
     horoscope: string;
+
+    @Prop()
+    zodiac: string;
 
     @Prop([String])
     interests: string[];
