@@ -1,4 +1,19 @@
 import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { User } from './schemas/user.schema';
+import { Model } from 'mongoose';
+import { RegisterUserDto } from 'src/auth/dto/register-user.dto';
 
 @Injectable()
-export class UsersService {}
+export class UsersService {
+    constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+
+    async create(registerUserDto: RegisterUserDto): Promise<User> {
+        const createdUser = new this.userModel(registerUserDto);
+        return createdUser.save();
+    }
+
+    async findOneByUsername(username: string): Promise<User | null> {
+        return this.userModel.findOne({ username }).exec();
+    }
+}
